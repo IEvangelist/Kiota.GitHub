@@ -1,0 +1,162 @@
+name: release
+
+# Daily: regenerates the client from the latest github/rest-api-description and, when the package changed since
+# the last release, builds, tests, versions, and publishes it.
+#
+# Versioning (SemVer): package validation compares the candidate with the previous release on NuGet. Breaking
+# API changes (removed or renamed endpoints, models, or members) produce a major version; anything else a minor.
+#
+# Publishing uses NuGet trusted publishing (no long-lived API key). One-time setup on nuget.org: add a trusted
+# publishing policy for IEvangelist/Kiota.GitHub, workflow file release.yml, and store your nuget.org username in
+# the NUGET_USER repository secret.
+
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Release even if nothing changed since the last release (also used for the first release).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GENERATED: src/Kiota.GitHub/Generated
+  PROJECT: src/Kiota.GitHub
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the regenerated client, the tag, and the GitHub release
+      id-token: write # NuGet trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Regenerate the client
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./eng/Update-Client.ps1
+
+      # The lock file records the description commit, which moves even when the generated code doesn't.
+      - name: Commit generated code changes
+        run: |
+          git add --all -- "$GENERATED"
+          if git diff --cached --quiet -- "$GENERATED" ":(exclude)$GENERATED/kiota-lock.json"; then
+            git reset --quiet -- "$GENERATED"
+            git checkout -- "$GENERATED"
+            echo "The generated client is unchanged." >> "$GITHUB_STEP_SUMMARY"
+          else
+            commit=$(jq -r .descriptionLocation "$GENERATED/kiota-lock.json" | cut -d/ -f6)
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet --message "Regenerate from github/rest-api-description@${commit:0:7}"
+            git diff --stat HEAD~1 -- "$GENERATED" | tail -n 1 >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Decide whether to release
+        id: plan
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          echo "last=${last#v}" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE" = "true" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          elif [ -z "$last" ]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "No release yet; run this workflow with force to publish the first version." >> "$GITHUB_STEP_SUMMARY"
+          elif git diff --quiet "$last" HEAD -- src Directory.Packages.props Directory.Build.props; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing changed since $last." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and test
+        if: steps.plan.outputs.release == 'true'
+        run: dotnet test --configuration Release
+
+      - name: Publish and run the Native AOT smoke test
+        if: steps.plan.outputs.release == 'true'
+        run: |
+          dotnet publish tests/Kiota.GitHub.AotSmoke --configuration Release --output aot -p:TreatWarningsAsErrors=true
+          ./aot/Kiota.GitHub.AotSmoke
+
+      - name: Choose the version and pack
+        id: version
+        if: steps.plan.outputs.release == 'true'
+        env:
+          LAST: ${{ steps.plan.outputs.last }}
+        run: |
+          if [ -z "$LAST" ]; then
+            version=1.0.0
+            dotnet pack "$PROJECT" --configuration Release -p:Version=$version --output packages
+          else
+            IFS=. read -r major minor _ <<< "$LAST"
+            version="$major.$((minor + 1)).0"
+            if ! dotnet pack "$PROJECT" --configuration Release -p:Version=$version \
+                -p:PackageValidationBaselineVersion=$LAST --output packages > pack.log 2>&1; then
+              cat pack.log
+              if ! grep -q "error CP[0-9]" pack.log; then
+                echo "::error::Packing failed for a reason other than API compatibility."
+                exit 1
+              fi
+              grep "error CP[0-9]" pack.log | sed 's/^.*error /- /' | sort -u > breaking.txt
+              version="$((major + 1)).0.0"
+              rm -rf packages
+              dotnet pack "$PROJECT" --configuration Release -p:Version=$version --output packages
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing **$version** (previous: ${LAST:-none})." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log in to NuGet
+        id: nuget
+        if: steps.plan.outputs.release == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet
+        if: steps.plan.outputs.release == 'true'
+        run: |
+          dotnet nuget push packages/*.nupkg --source https://api.nuget.org/v3/index.json \
+            --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" --skip-duplicate
+
+      - name: Push, tag, and create the GitHub release
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git push origin HEAD:main
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+
+          description=$(jq -r .descriptionLocation "$GENERATED/kiota-lock.json")
+          commit=$(echo "$description" | cut -d/ -f6)
+          kiota=$(jq -r .kiotaVersion "$GENERATED/kiota-lock.json")
+          {
+            echo "Generated with Kiota $kiota from [github/rest-api-description@${commit:0:7}](https://github.com/github/rest-api-description/tree/$commit)."
+            if [ -s breaking.txt ]; then
+              echo
+              echo "### Breaking changes"
+              cat breaking.txt
+            fi
+          } > notes.md
+          gh release create "v$VERSION" packages/*.nupkg --title "$VERSION" --notes-file notes.md

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <RootNamespace>GitHub</RootNamespace>
+        <IsAotCompatible>true</IsAotCompatible>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- Kiota output documents what the OpenAPI description documents; missing XML docs there aren't actionable. -->
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <EnablePackageValidation>true</EnablePackageValidation>
+
+        <Description>A GitHub REST API client for .NET, generated daily with Kiota from GitHub's official OpenAPI description.</Description>
+        <PackageTags>github;rest;api;kiota;octokit;client;aot</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Kiota.Bundle" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+        <InternalsVisibleTo Include="Kiota.GitHub.Tests" />
+    </ItemGroup>
+</Project>

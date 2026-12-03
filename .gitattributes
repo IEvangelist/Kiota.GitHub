@@ -1,0 +1,3 @@
+* text=auto
+# Kiota output; regenerate with eng/Update-Client.ps1 instead of editing.
+src/Kiota.GitHub/Generated/** linguist-generated=true

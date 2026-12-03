@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kiota.GitHub/Kiota.GitHub.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kiota.GitHub.AotSmoke/Kiota.GitHub.AotSmoke.csproj" />
+    <Project Path="tests/Kiota.GitHub.Tests/Kiota.GitHub.Tests.csproj" />
+  </Folder>
+</Solution>
