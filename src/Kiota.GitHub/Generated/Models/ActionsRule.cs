@@ -8,11 +8,19 @@ using System;
 namespace GitHub.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::GitHub.Models.ActionsRuleRestrictActionEvents"/>, <see cref="global::GitHub.Models.ActionsRuleRestrictActionsActors"/>
+    /// Composed type wrapper for classes <see cref="global::GitHub.Models.ActionsRuleRequireLockfile"/>, <see cref="global::GitHub.Models.ActionsRuleRestrictActionEvents"/>, <see cref="global::GitHub.Models.ActionsRuleRestrictActionsActors"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ActionsRule : IComposedTypeWrapper, IParsable
     {
+        /// <summary>Composed type representation for type <see cref="global::GitHub.Models.ActionsRuleRequireLockfile"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::GitHub.Models.ActionsRuleRequireLockfile? ActionsRuleRequireLockfile { get; set; }
+#nullable restore
+#else
+        public global::GitHub.Models.ActionsRuleRequireLockfile ActionsRuleRequireLockfile { get; set; }
+#endif
         /// <summary>Composed type representation for type <see cref="global::GitHub.Models.ActionsRuleRestrictActionEvents"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -39,7 +47,11 @@ namespace GitHub.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("")?.GetStringValue();
             var result = new global::GitHub.Models.ActionsRule();
-            if("actions-rule-restrict-action-events".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("actions-rule-require-lockfile".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.ActionsRuleRequireLockfile = new global::GitHub.Models.ActionsRuleRequireLockfile();
+            }
+            else if("actions-rule-restrict-action-events".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.ActionsRuleRestrictActionEvents = new global::GitHub.Models.ActionsRuleRestrictActionEvents();
             }
@@ -55,7 +67,11 @@ namespace GitHub.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(ActionsRuleRestrictActionEvents != null)
+            if(ActionsRuleRequireLockfile != null)
+            {
+                return ActionsRuleRequireLockfile.GetFieldDeserializers();
+            }
+            else if(ActionsRuleRestrictActionEvents != null)
             {
                 return ActionsRuleRestrictActionEvents.GetFieldDeserializers();
             }
@@ -72,7 +88,11 @@ namespace GitHub.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(ActionsRuleRestrictActionEvents != null)
+            if(ActionsRuleRequireLockfile != null)
+            {
+                writer.WriteObjectValue<global::GitHub.Models.ActionsRuleRequireLockfile>(null, ActionsRuleRequireLockfile);
+            }
+            else if(ActionsRuleRestrictActionEvents != null)
             {
                 writer.WriteObjectValue<global::GitHub.Models.ActionsRuleRestrictActionEvents>(null, ActionsRuleRestrictActionEvents);
             }
