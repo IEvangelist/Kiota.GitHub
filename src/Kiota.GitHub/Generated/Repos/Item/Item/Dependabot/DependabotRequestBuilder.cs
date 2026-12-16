@@ -3,6 +3,7 @@
 using GitHub.Repos.Item.Item.Dependabot.Alerts;
 using GitHub.Repos.Item.Item.Dependabot.RunnerSettings;
 using GitHub.Repos.Item.Item.Dependabot.Secrets;
+using GitHub.Repos.Item.Item.Dependabot.Updates;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
@@ -31,6 +32,11 @@ namespace GitHub.Repos.Item.Item.Dependabot
         public global::GitHub.Repos.Item.Item.Dependabot.Secrets.SecretsRequestBuilder Secrets
         {
             get => new global::GitHub.Repos.Item.Item.Dependabot.Secrets.SecretsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The updates property</summary>
+        public global::GitHub.Repos.Item.Item.Dependabot.Updates.UpdatesRequestBuilder Updates
+        {
+            get => new global::GitHub.Repos.Item.Item.Dependabot.Updates.UpdatesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::GitHub.Repos.Item.Item.Dependabot.DependabotRequestBuilder"/> and sets the default values.

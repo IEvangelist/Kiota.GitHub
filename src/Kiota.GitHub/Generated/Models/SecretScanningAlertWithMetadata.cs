@@ -150,8 +150,8 @@ namespace GitHub.Models
 #else
         public string PushProtectionBypassRequestReviewerComment { get; set; }
 #endif
-        /// <summary>**Required when the `state` is `resolved`.** The reason for resolving the alert.</summary>
-        public global::GitHub.Models.SecretScanningAlertResolution? Resolution { get; set; }
+        /// <summary>The reason the alert was resolved, or `null` if the alert is open.Only GitHub can set `pattern_edited`, `pattern_deleted`, or `hidden_by_config`.</summary>
+        public global::GitHub.Models.SecretScanningAlertResolutionResponse? Resolution { get; set; }
         /// <summary>An optional comment to resolve an alert.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -256,7 +256,7 @@ namespace GitHub.Models
                 { "push_protection_bypassed", n => { PushProtectionBypassed = n.GetBoolValue(); } },
                 { "push_protection_bypassed_at", n => { PushProtectionBypassedAt = n.GetDateTimeOffsetValue(); } },
                 { "push_protection_bypassed_by", n => { PushProtectionBypassedBy = n.GetObjectValue<global::GitHub.Models.NullableSimpleUser>(global::GitHub.Models.NullableSimpleUser.CreateFromDiscriminatorValue); } },
-                { "resolution", n => { Resolution = n.GetEnumValue<global::GitHub.Models.SecretScanningAlertResolution>(); } },
+                { "resolution", n => { Resolution = n.GetEnumValue<global::GitHub.Models.SecretScanningAlertResolutionResponse>(); } },
                 { "resolution_comment", n => { ResolutionComment = n.GetStringValue(); } },
                 { "resolved_at", n => { ResolvedAt = n.GetDateTimeOffsetValue(); } },
                 { "resolved_by", n => { ResolvedBy = n.GetObjectValue<global::GitHub.Models.NullableSimpleUser>(global::GitHub.Models.NullableSimpleUser.CreateFromDiscriminatorValue); } },
@@ -295,7 +295,7 @@ namespace GitHub.Models
             writer.WriteStringValue("push_protection_bypass_request_html_url", PushProtectionBypassRequestHtmlUrl);
             writer.WriteObjectValue<global::GitHub.Models.NullableSimpleUser>("push_protection_bypass_request_reviewer", PushProtectionBypassRequestReviewer);
             writer.WriteStringValue("push_protection_bypass_request_reviewer_comment", PushProtectionBypassRequestReviewerComment);
-            writer.WriteEnumValue<global::GitHub.Models.SecretScanningAlertResolution>("resolution", Resolution);
+            writer.WriteEnumValue<global::GitHub.Models.SecretScanningAlertResolutionResponse>("resolution", Resolution);
             writer.WriteStringValue("resolution_comment", ResolutionComment);
             writer.WriteDateTimeOffsetValue("resolved_at", ResolvedAt);
             writer.WriteObjectValue<global::GitHub.Models.NullableSimpleUser>("resolved_by", ResolvedBy);
