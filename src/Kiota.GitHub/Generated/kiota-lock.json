@@ -1,6 +1,6 @@
 {
-  "descriptionHash": "12D66275CD38059BE18B9BE30780CF5F9663C7A6A62167FDE00270D3EAFA4BCAE255335BCA3C25E87B6521C013527A927CEA7005F34C672EB3DD408A1672D762",
-  "descriptionLocation": "https://raw.githubusercontent.com/github/rest-api-description/71ca417c7b4469e6f3a3ab376751ba48e3dd1985/descriptions/api.github.com/api.github.com.json",
+  "descriptionHash": "730929BB8853B5DFD44A6241930EA3685F072FA4B6DBA54475A268A9D3F834EDA11B9F92F6561631D9FECF80F512091D662E174EA9AC189B1F659DD429E4CC16",
+  "descriptionLocation": "https://raw.githubusercontent.com/github/rest-api-description/969698b2f8d0d511d3ed208a3868d0772d4f5df6/descriptions/api.github.com/api.github.com.json",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.39.0",
   "clientClassName": "GitHubClient",
